@@ -3,41 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌍 Explorateur de Pays Magique | VibeCoder</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Global Explorer | Atlas Interactif des Nations</title>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="floating-elements" id="floatingElements"></div>
-    
-    <div class="magic-container">
-        <header class="header">
-            <h1 class="magic-title">🌍 Explorateur de Pays Magique</h1>
-            <p class="subtitle">Découvrez la magie des pays du monde entier</p>
-            <p class="subtitle">Entrez le nom d'un pays et laissez la magie opérer !</p>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🌍</div>
+                    <h1>GlobalExplorer</h1>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-btn active" data-section="explorer">Explorateur</button>
+                    <button class="nav-btn" data-section="comparison">Comparaison</button>
+                    <button class="nav-btn" data-section="statistics">Statistiques</button>
+                </nav>
+            </div>
         </header>
 
-        <section class="search-section">
-            <div class="magic-search-container">
-                <input type="text" class="magic-input" id="countryInput" placeholder="Ex: Japon, Brésil, Italie, Canada...">
-                <button class="magic-button" id="searchBtn">
-                    <i class="fas fa-wand-magic-sparkles"></i> Explorer la Magie
-                </button>
-            </div>
-        </section>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Explorer Section -->
+            <section id="explorer" class="content-section active">
+                <div class="search-container">
+                    <div class="search-header">
+                        <h2>Atlas Mondial Interactif</h2>
+                        <p>Explorez les données détaillées de chaque pays</p>
+                    </div>
 
-        <section class="content-area">
-            <div id="countryDisplay">
-                <!-- Les informations du pays seront affichées ici -->
-            </div>
-        </section>
+                    <div class="search-interface">
+                        <div class="search-box">
+                            <div class="input-group">
+                                <span class="input-icon">🔍</span>
+                                <input type="text" 
+                                       id="countrySearch" 
+                                       placeholder="Rechercher un pays..."
+                                       class="search-input">
+                                <button class="clear-btn" id="clearSearch">×</button>
+                            </div>
+                            <button class="search-btn" onclick="searchCountry()">
+                                <span>Explorer</span>
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </div>
 
-        <footer>
-            <div class="footer-text">
-                <i class="fas fa-magic"></i>
-                <p>Projet VibeCoder - Explorateur de Pays Magique - Utilisation de l'API RESTCountries</p>
-                <i class="fas fa-magic"></i>
+                        <div class="quick-actions">
+                            <div class="action-group">
+                                <label>Recherche rapide :</label>
+                                <div class="action-buttons">
+                                    <button class="action-btn" onclick="quickSearch('France')">
+                                        <span class="flag">🇫🇷</span> France
+                                    </button>
+                                    <button class="action-btn" onclick="quickSearch('United States')">
+                                        <span class="flag">🇺🇸</span> États-Unis
+                                    </button>
+                                    <button class="action-btn" onclick="quickSearch('Japan')">
+                                        <span class="flag">🇯🇵</span> Japon
+                                    </button>
+                                    <button class="action-btn" onclick="quickSearch('Brazil')">
+                                        <span class="flag">🇧🇷</span> Brésil
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Container -->
+                <div class="results-container" id="resultsContainer">
+                    <div class="welcome-state">
+                        <div class="welcome-content">
+                            <div class="welcome-icon">🌐</div>
+                            <h3>Bienvenue sur GlobalExplorer</h3>
+                            <p>Sélectionnez un pays pour découvrir ses caractéristiques géographiques, démographiques et économiques.</p>
+                            <div class="feature-grid">
+                                <div class="feature-card">
+                                    <div class="feature-icon">🗺️</div>
+                                    <h4>Géographie</h4>
+                                    <p>Localisation, superficie, climat</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">👥</div>
+                                    <h4>Démographie</h4>
+                                    <p>Population, langues, culture</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">💹</div>
+                                    <h4>Économie</h4>
+                                    <p>Monnaie, PIB, développement</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">🏛️</div>
+                                    <h4>Politique</h4>
+                                    <p>Gouvernement, relations internationales</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison Section -->
+            <section id="comparison" class="content-section">
+                <div class="comparison-container">
+                    <h2>Comparateur de Pays</h2>
+                    <p>Fonctionnalité en cours de développement</p>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section id="statistics" class="content-section">
+                <div class="stats-container">
+                    <h2>Statistiques Mondiales</h2>
+                    <p>Fonctionnalité en cours de développement</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2024 GlobalExplorer. Données fournies par REST Countries API.</p>
+                </div>
+                <div class="footer-stats">
+                    <span id="totalSearches">0 recherches effectuées</span>
+                </div>
             </div>
         </footer>
     </div>

@@ -1,253 +1,272 @@
-// Créer des éléments flottants magiques
-function createFloatingElements() {
-    const container = document.getElementById('floatingElements');
-    const colors = [
-        'rgba(138, 43, 226, 0.08)', 
-        'rgba(255, 107, 139, 0.08)', 
-        'rgba(0, 206, 209, 0.08)',
-        'rgba(76, 175, 80, 0.08)',
-        'rgba(255, 152, 0, 0.08)'
-    ];
-    
-    for (let i = 0; i < 20; i++) {
-        const element = document.createElement('div');
-        element.classList.add('floating-element');
-        
-        // Taille aléatoire
-        const size = Math.random() * 120 + 30;
-        element.style.width = `${size}px`;
-        element.style.height = `${size}px`;
-        
-        // Position aléatoire
-        element.style.left = `${Math.random() * 100}%`;
-        element.style.top = `${Math.random() * 100 + 100}%`;
-        
-        // Couleur aléatoire
-        element.style.background = colors[Math.floor(Math.random() * colors.length)];
-        
-        // Animation différente pour chaque élément
-        element.style.animationDuration = `${Math.random() * 40 + 20}s`;
-        element.style.animationDelay = `${Math.random() * 10}s`;
-        
-        container.appendChild(element);
+class GlobalExplorer {
+    constructor() {
+        this.totalSearches = 0;
+        this.currentCountry = null;
+        this.init();
     }
-}
 
-// Éléments DOM
-const countryDisplay = document.getElementById('countryDisplay');
-const searchBtn = document.getElementById('searchBtn');
-const countryInput = document.getElementById('countryInput');
-
-// Pays par défaut (Japon)
-const defaultCountry = "Japon";
-
-// Charger les données du pays par défaut au chargement de la page
-document.addEventListener('DOMContentLoaded', () => {
-    createFloatingElements();
-    fetchCountryData(defaultCountry);
-    
-    // Animation d'entrée pour le titre
-    setTimeout(() => {
-        document.querySelector('.magic-title').style.opacity = '1';
-    }, 300);
-});
-
-// Écouter le clic sur le bouton de recherche
-searchBtn.addEventListener('click', () => {
-    const countryName = countryInput.value.trim();
-    if (countryName) {
-        fetchCountryData(countryName);
-    } else {
-        countryInput.focus();
+    init() {
+        this.setupEventListeners();
+        this.updateStats();
+        this.setupNavigation();
     }
-});
 
-// Écouter la touche Entrée dans le champ de recherche
-countryInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        const countryName = countryInput.value.trim();
-        if (countryName) {
-            fetchCountryData(countryName);
+    setupEventListeners() {
+        // Recherche avec Enter
+        document.getElementById('countrySearch').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.searchCountry();
+            }
+        });
+
+        // Effacer la recherche
+        document.getElementById('clearSearch').addEventListener('click', () => {
+            this.clearSearch();
+        });
+
+        // Recherche en temps réel
+        document.getElementById('countrySearch').addEventListener('input', (e) => {
+            this.handleSearchInput(e.target.value);
+        });
+    }
+
+    setupNavigation() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.switchSection(e.target.dataset.section);
+            });
+        });
+    }
+
+    switchSection(sectionId) {
+        // Mettre à jour la navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+
+        // Afficher la section correspondante
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById(sectionId).classList.add('active');
+    }
+
+    async searchCountry() {
+        const searchInput = document.getElementById('countrySearch');
+        const countryName = searchInput.value.trim();
+
+        if (!countryName) {
+            this.showError('Veuillez entrer le nom d\'un pays');
+            return;
         }
-    }
-});
 
-// Fonction pour récupérer les données du pays
-async function fetchCountryData(countryName) {
-    // Afficher un indicateur de chargement
-    countryDisplay.innerHTML = `
-        <div class="loading">
-            <div class="magic-spinner"></div>
-            <p>La magie opère... Recherche d'informations sur ${countryName}</p>
-            <p><small>Chargement des données magiques...</small></p>
-        </div>
-    `;
+        this.showLoading();
+        this.totalSearches++;
 
-    try {
-        const response = await fetch(`https://restcountries.com/v3.1/name/${countryName}`);
-        
-        if (!response.ok) {
-            throw new Error(`Erreur ${response.status}: ${response.statusText}`);
+        try {
+            const response = await fetch(`https://restcountries.com/v3.1/name/${countryName}?fullText=true`);
+            
+            if (!response.ok) {
+                throw new Error('Pays non trouvé');
+            }
+
+            const data = await response.json();
+            this.currentCountry = data[0];
+            this.displayCountryData(this.currentCountry);
+            
+        } catch (error) {
+            this.showError(`Aucun résultat trouvé pour "${countryName}". Vérifiez l'orthographe ou essayez le nom en anglais.`);
         }
+
+        this.updateStats();
+    }
+
+    displayCountryData(country) {
+        const resultsContainer = document.getElementById('resultsContainer');
         
-        const data = await response.json();
-        
-        // L'API retourne un tableau, nous prenons le premier élément
-        const country = data[0];
-        
-        // Afficher les données du pays
-        displayCountryData(country);
-    } catch (error) {
-        console.error('Erreur:', error);
-        countryDisplay.innerHTML = `
-            <div class="error-message">
-                <i class="fas fa-exclamation-triangle fa-2x"></i>
-                <h3>La magie a échoué !</h3>
-                <p>Impossible de trouver des informations pour "${countryName}".</p>
-                <p>Vérifiez l'orthographe ou essayez un autre pays.</p>
+        const currency = country.currencies ? Object.values(country.currencies)[0] : null;
+        const languages = country.languages ? Object.values(country.languages).join(', ') : 'Non spécifié';
+        const timezones = country.timezones ? country.timezones.slice(0, 3).join(', ') : 'Non spécifié';
+
+        resultsContainer.innerHTML = `
+            <div class="country-results">
+                <div class="country-header">
+                    <img src="${country.flags.png}" 
+                         alt="Drapeau de ${country.name.common}" 
+                         class="country-flag">
+                    <div class="country-basic-info">
+                        <h2>${country.name.common}</h2>
+                        <p><strong>Nom officiel:</strong> ${country.name.official}</p>
+                        <p><strong>Capitale:</strong> ${country.capital ? country.capital[0] : 'Non spécifié'}</p>
+                        <p><strong>Continent:</strong> ${country.region} • ${country.subregion || ''}</p>
+                    </div>
+                </div>
+
+                <div class="country-details">
+                    <div class="detail-section">
+                        <h3>🗺️ Géographie</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Superficie</span>
+                                <span class="detail-value">${country.area ? country.area.toLocaleString() + ' km²' : 'Non disponible'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Population</span>
+                                <span class="detail-value">${country.population.toLocaleString()} habitants</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Coordonnées</span>
+                                <span class="detail-value">${country.latlng ? country.latlng.join(', ') : 'Non disponible'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>👥 Démographie</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Langues</span>
+                                <span class="detail-value">${languages}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Fuseaux horaires</span>
+                                <span class="detail-value">${timezones}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Conduite</span>
+                                <span class="detail-value">${country.car?.side ? country.car.side + ' côté' : 'Non spécifié'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>💹 Économie</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Monnaie</span>
+                                <span class="detail-value">${currency ? `${currency.name} (${currency.symbol || ''})` : 'Non spécifié'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Indicatif</span>
+                                <span class="detail-value">${country.idd?.root || ''}${country.idd?.suffixes?.[0] || ''}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Code pays</span>
+                                <span class="detail-value">${country.cca2}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>🏛️ Politique</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Statut</span>
+                                <span class="detail-value">${country.independent ? 'Indépendant' : 'Territoire'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Membre ONU</span>
+                                <span class="detail-value">${country.unMember ? 'Oui' : 'Non'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Accès maritime</span>
+                                <span class="detail-value">${country.landlocked ? 'Non' : 'Oui'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         `;
     }
+
+    quickSearch(countryName) {
+        document.getElementById('countrySearch').value = countryName;
+        this.searchCountry();
+    }
+
+    clearSearch() {
+        document.getElementById('countrySearch').value = '';
+        this.showWelcomeState();
+    }
+
+    showLoading() {
+        const resultsContainer = document.getElementById('resultsContainer');
+        resultsContainer.innerHTML = `
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <p>Recherche des données en cours...</p>
+            </div>
+        `;
+    }
+
+    showError(message) {
+        const resultsContainer = document.getElementById('resultsContainer');
+        resultsContainer.innerHTML = `
+            <div class="error-state">
+                <div class="error-icon">⚠️</div>
+                <h3>Aucun résultat</h3>
+                <p>${message}</p>
+                <button class="search-btn" onclick="globalExplorer.clearSearch()" style="margin-top: 1rem;">
+                    Nouvelle recherche
+                </button>
+            </div>
+        `;
+    }
+
+    showWelcomeState() {
+        const resultsContainer = document.getElementById('resultsContainer');
+        resultsContainer.innerHTML = `
+            <div class="welcome-state">
+                <div class="welcome-content">
+                    <div class="welcome-icon">🌐</div>
+                    <h3>Bienvenue sur GlobalExplorer</h3>
+                    <p>Sélectionnez un pays pour découvrir ses caractéristiques géographiques, démographiques et économiques.</p>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🗺️</div>
+                            <h4>Géographie</h4>
+                            <p>Localisation, superficie, climat</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">👥</div>
+                            <h4>Démographie</h4>
+                            <p>Population, langues, culture</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">💹</div>
+                            <h4>Économie</h4>
+                            <p>Monnaie, PIB, développement</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🏛️</div>
+                            <h4>Politique</h4>
+                            <p>Gouvernement, relations internationales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    handleSearchInput(value) {
+        // Pourrait implémenter la recherche en temps réel plus tard
+    }
+
+    updateStats() {
+        document.getElementById('totalSearches').textContent = 
+            `${this.totalSearches} recherche${this.totalSearches !== 1 ? 's' : ''} effectuée${this.totalSearches !== 1 ? 's' : ''}`;
+    }
 }
 
-// Fonction pour afficher les données du pays
-function displayCountryData(country) {
-    const {
-        name,
-        capital,
-        region,
-        subregion,
-        flags,
-        population,
-        area,
-        currencies,
-        languages,
-        maps,
-        timezones,
-        continents,
-        car,
-        startOfWeek,
-        independent
-    } = country;
+// Initialisation de l'application
+const globalExplorer = new GlobalExplorer();
 
-    // Formater les données
-    const formattedPopulation = population.toLocaleString('fr-FR');
-    const formattedArea = area ? `${area.toLocaleString('fr-FR')} km²` : 'Non disponible';
-    const currencyNames = currencies ? Object.values(currencies).map(c => `${c.name} (${c.symbol || 'N/A'})`).join(', ') : 'Non disponible';
-    const languageNames = languages ? Object.values(languages).join(', ') : 'Non disponible';
-    const timezoneList = timezones ? timezones.slice(0, 3).join(', ') + (timezones.length > 3 ? '...' : '') : 'Non disponible';
-    const drivingSide = car ? `${car.side} (${car.signs ? car.signs.join(', ') : 'N/A'})` : 'Non disponible';
-    const continentList = continents ? continents.join(', ') : 'Non disponible';
-    const independenceStatus = independent ? 'Oui' : 'Non';
+// Fonctions globales pour les événements HTML
+function searchCountry() {
+    globalExplorer.searchCountry();
+}
 
-    // Créer l'affichage du pays
-    countryDisplay.innerHTML = `
-        <div class="country-card">
-            <div class="country-header">
-                <div class="flag">${flags.emoji}</div>
-                <div class="country-name-section">
-                    <div class="country-name">${name.common}</div>
-                    <div class="country-official-name">${name.official}</div>
-                </div>
-            </div>
-            
-            <div class="info-sections">
-                <div class="info-section">
-                    <h3 class="section-title"><i class="fas fa-info-circle"></i> Informations Générales</h3>
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-landmark"></i> Capitale</span>
-                            <span class="info-value">${capital ? capital[0] : 'Non disponible'}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-globe-americas"></i> Continent</span>
-                            <span class="info-value">${continentList}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-map-marker-alt"></i> Région</span>
-                            <span class="info-value">${region}${subregion ? ` (${subregion})` : ''}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-calendar-week"></i> Début de semaine</span>
-                            <span class="info-value">${startOfWeek ? startOfWeek.charAt(0).toUpperCase() + startOfWeek.slice(1) : 'Non disponible'}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-flag"></i> Indépendant</span>
-                            <span class="info-value">${independenceStatus}</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="info-section">
-                    <h3 class="section-title"><i class="fas fa-chart-bar"></i> Démographie</h3>
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-users"></i> Population</span>
-                            <span class="info-value">${formattedPopulation}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-ruler-combined"></i> Superficie</span>
-                            <span class="info-value">${formattedArea}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-language"></i> Langues</span>
-                            <span class="info-value">${languageNames}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-money-bill-wave"></i> Devises</span>
-                            <span class="info-value">${currencyNames}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label"><i class="fas fa-clock"></i> Fuseaux horaires</span>
-                            <span class="info-value">${timezoneList}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="details-card">
-            <div class="map-container">
-                <iframe 
-                    src="https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&q=${name.common}" 
-                    width="100%" 
-                    height="100%" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy" 
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-            </div>
-            
-            <div class="additional-info">
-                <h3 class="section-title"><i class="fas fa-star"></i> Faits Rapides</h3>
-                <div class="quick-facts">
-                    <div class="fact-item">
-                        <div class="fact-value">${flags.emoji}</div>
-                        <div class="fact-label">Drapeau</div>
-                    </div>
-                    <div class="fact-item">
-                        <div class="fact-value">${population > 1000000 ? (population / 1000000).toFixed(1) + 'M' : population.toLocaleString('fr-FR')}</div>
-                        <div class="fact-label">Habitants</div>
-                    </div>
-                    <div class="fact-item">
-                        <div class="fact-value">${languages ? Object.keys(languages).length : '0'}</div>
-                        <div class="fact-label">Langues</div>
-                    </div>
-                    <div class="fact-item">
-                        <div class="fact-value">${currencies ? Object.keys(currencies).length : '0'}</div>
-                        <div class="fact-label">Devises</div>
-                    </div>
-                    <div class="fact-item">
-                        <div class="fact-value">${timezones ? timezones.length : '0'}</div>
-                        <div class="fact-label">Fuseaux</div>
-                    </div>
-                    <div class="fact-item">
-                        <div class="fact-value">${drivingSide.split(' ')[0]}</div>
-                        <div class="fact-label">Conduite</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
+function quickSearch(countryName) {
+    globalExplorer.quickSearch(countryName);
 }
