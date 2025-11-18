@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Explorateur de Pays Magique | VibeCoder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <div class="magic-container">
+        <header class="header">
+            <h1 class="magic-title">🌍 Explorateur de Pays Magique</h1>
+            <p class="subtitle">Découvrez la magie des pays du monde entier</p>
+            <p class="subtitle">Entrez le nom d'un pays et laissez la magie opérer !</p>
+        </header>
+
+        <section class="search-section">
+            <div class="magic-search-container">
+                <input type="text" class="magic-input" id="countryInput" placeholder="Ex: Japon, Brésil, Italie, Canada...">
+                <button class="magic-button" id="searchBtn">
+                    <i class="fas fa-wand-magic-sparkles"></i> Explorer la Magie
+                </button>
+            </div>
+        </section>
+
+        <section class="content-area">
+            <div id="countryDisplay">
+                <!-- Les informations du pays seront affichées ici -->
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-text">
+                <i class="fas fa-magic"></i>
+                <p>Projet VibeCoder - Explorateur de Pays Magique - Utilisation de l'API RESTCountries</p>
+                <i class="fas fa-magic"></i>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
